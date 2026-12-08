@@ -1,67 +1,145 @@
-# Expense bot
+# Expense Bot
 
-## Setup
-1. In Telegram, message @BotFather, send /newbot, copy the token.
-2. Choose a long INVITE_CODE. Each person, including you, sends `/join CODE` to the bot.
-3. Create a Gemini API key in Google AI Studio.
-4. Copy `.env.example` to `.env` and fill it in. Never commit it.
-5. Run:
+A personal finance bot for Telegram. Just talk to it naturally — no commands needed.
 
-       python -m venv .venv
-       source .venv/bin/activate      # Windows: .venv\Scripts\activate
-       pip install -r requirements.txt
-       python -m pytest
-       python -m expensebot.bot
+---
 
-## Use
-Type "paid 250 at Chai Point" or "how much on food last week?".
+## Quick start
 
-### Commands
-| Command | Description |
-|---------|-------------|
-| `/summary` | This month's breakdown by category |
-| `/report` | Bar chart for the month |
-| `/report pie` | Pie chart |
-| `/report compare` | This month vs last month |
-| `/report merchants` | Top merchants |
-| `/report YYYY-MM-DD YYYY-MM-DD` | Custom date range |
-| `/export` | Download CSV of all expenses |
-| `/budget 25000` | Set monthly budget |
-| `/catbudget Food 5000` | Set per-category budget (`clear` to remove) |
-| `/recent` | List recent expenses with IDs |
-| `/edit <id>` | Edit amount, merchant, date or category |
-| `/delete <id>` | Delete an expense (asks for confirmation) |
-| `/recurring` | List recurring expenses |
-| `/recurring add <amount> <merchant> <category> <day> <label>` | Add recurring |
-| `/recurring remove <id>` | Remove recurring |
-| `/daily on\|off` | Daily summary at 9 pm IST |
-| `/monthend on\|off` | Month-end summary |
-| `/retry` | Retry unprocessed messages |
-| `/privacy` | Privacy notice |
-| `/deleteme confirm` | Erase all your data |
+```bash
+python -m venv .venv
+.venv\Scripts\activate        # Windows
+# source .venv/bin/activate   # Mac / Linux
+pip install -r requirements.txt
+```
 
-### Voice notes
-Send a voice message describing what you paid. The bot extracts the expense and asks for confirmation before saving. Voice data is not stored.
+Copy `.env.example` to `.env` and fill in four values:
 
-### UPI screenshots
-Send a payment screenshot. The bot reads the amount, merchant and date, then asks for confirmation before saving. Images are not stored.
+| Key | Where to get it |
+|-----|----------------|
+| `TELEGRAM_TOKEN` | Message @BotFather → /newbot |
+| `INVITE_CODE` | Make up any password (8+ characters) |
+| `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com) → Get API key |
+| `GEMINI_MODEL` | `gemini-2.0-flash-lite` (free tier) |
 
-## Streamlit dashboard (optional)
-Add `DASHBOARD_USER_ID=<your Telegram user ID>` to `.env`, then:
+Then run:
 
-    pip install streamlit pandas
-    streamlit run dashboard.py
+```bash
+python -m pytest          # should all pass
+python -m expensebot.bot
+```
 
-The dashboard is bound to localhost (port 8501) and shows only your own data.
+Send `/join YOUR_CODE` to your bot in Telegram to get started.
 
-## Notes
-- Multi-user data lives in `expenses_multi.db` (or `DB_PATH` in `.env`).
-- The database is backed up daily to `backups/YYYY-MM-DD.db`; the last 7 copies are kept.
-- Run only one copy of the bot. Back up the database; you can read everyone's data, so protect it.
-- A changed INVITE_CODE blocks new joins but does not remove existing members.
-- The bot replies only while it is running. Telegram keeps unread updates for up to 24 hours.
-- Free-tier prompts may be used to improve Google's models. Do not type account numbers.
-- Windows may need `pip install tzdata`.
+---
+
+## How to talk to it
+
+Just type naturally. A few examples:
+
+**Logging expenses**
+```
+paid 250 at Zomato
+spent 1200 on groceries at Dmart yesterday
+Uber 180
+coffee 60
+```
+
+**Checking spending**
+```
+how much did I spend this week?
+show my food expenses this month
+what did I spend on travel in November?
+```
+
+**Budget**
+```
+set my budget to 30000
+food budget 5000
+what's my budget?
+show my category budgets
+remove food budget
+```
+
+**Reports & charts**
+```
+show me a pie chart
+compare with last month
+top merchants
+report for last week
+```
+
+**Recurring expenses** (rent, subscriptions, etc.)
+```
+remind me rent 15000 on the 1st every month
+show my recurring expenses
+remove recurring 2
+```
+
+**Editing**
+```
+show recent expenses      ← gives you IDs
+change expense 42 amount to 500
+change expense 42 merchant to Swiggy
+delete expense 42
+```
+
+**Summaries**
+```
+turn on daily summaries
+turn off daily summaries
+turn on month-end summary
+```
+
+**Voice notes**  
+Just send a voice message: *"paid two fifty at Zomato"* — the bot extracts the expense and asks you to confirm before saving.
+
+**UPI screenshots**  
+Send a payment screenshot. The bot reads the amount, merchant and date, then asks to confirm. The image is never stored.
+
+---
+
+## Auto-categorisation
+
+The bot knows common Indian merchants automatically:
+
+| Category | Examples |
+|----------|---------|
+| Food | Zomato, Swiggy, Blinkit, Zepto, Domino's, McDonald's, Chai Point |
+| Travel | Uber, Ola, Rapido, IRCTC, Indigo, Metro |
+| Shopping | Amazon, Flipkart, Myntra, DMart, Decathlon, Croma |
+| Bills | Airtel, Jio, Netflix, Hotstar, LIC, Spotify |
+| Fun | PVR, INOX, BookMyShow, Cult.fit |
+
+If it categorises something wrong, just tell it: *"move that to Shopping"* (via the Category button) and it will remember for next time.
+
+---
 
 ## Privacy
-Your text messages, voice notes and payment screenshots are sent to Google's Gemini API. On the free tier they may be used to improve Google's products. Voice and image data is not stored by this bot after processing. Backups are retained for 7 days. `/deleteme confirm` erases all your data immediately; it will not appear in future backups.
+
+- Your messages and voice notes are sent to Google's Gemini API. On the free tier they may be used to improve Google's products.
+- **Images and voice are never stored** by this bot after processing.
+- The database is backed up daily (`backups/` folder, last 7 days kept).
+- `/deleteme confirm` erases everything immediately — your data won't appear in future backups.
+
+---
+
+## Streamlit dashboard (optional)
+
+Add `DASHBOARD_USER_ID=<your Telegram user ID>` to `.env`, install extras, and run:
+
+```bash
+pip install streamlit pandas
+streamlit run dashboard.py
+```
+
+Opens at `http://localhost:8501` — visible only to you.
+
+---
+
+## Notes
+
+- Data lives in `expenses_multi.db`. Back it up — the bot owner can read all users' data.
+- Run only one copy of the bot at a time.
+- Windows may need `pip install tzdata`.
+- A changed `INVITE_CODE` blocks new joins but doesn't remove existing members.
