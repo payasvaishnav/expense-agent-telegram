@@ -1,145 +1,113 @@
-# Expense Bot
+# 💸 Expense Agent for Telegram
 
-A personal finance bot for Telegram. Just talk to it naturally — no commands needed.
-
----
-
-## Quick start
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate        # Windows
-# source .venv/bin/activate   # Mac / Linux
-pip install -r requirements.txt
-```
-
-Copy `.env.example` to `.env` and fill in four values:
-
-| Key | Where to get it |
-|-----|----------------|
-| `TELEGRAM_TOKEN` | Message @BotFather → /newbot |
-| `INVITE_CODE` | Make up any password (8+ characters) |
-| `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com) → Get API key |
-| `GEMINI_MODEL` | `gemini-2.0-flash-lite` (free tier) |
-
-Then run:
-
-```bash
-python -m pytest          # should all pass
-python -m expensebot.bot
-```
-
-Send `/join YOUR_CODE` to your bot in Telegram to get started.
+Track every rupee without lifting a finger. Just tell your Telegram bot what you spent — it handles the rest.
 
 ---
 
-## How to talk to it
+## What it does
 
-Just type naturally. A few examples:
+Send a message. That's it.
 
-**Logging expenses**
 ```
 paid 250 at Zomato
-spent 1200 on groceries at Dmart yesterday
-Uber 180
-coffee 60
+Uber 180 yesterday
+coffee 60 at Starbucks
 ```
 
-**Checking spending**
-```
-how much did I spend this week?
-show my food expenses this month
-what did I spend on travel in November?
-```
-
-**Budget**
-```
-set my budget to 30000
-food budget 5000
-what's my budget?
-show my category budgets
-remove food budget
-```
-
-**Reports & charts**
-```
-show me a pie chart
-compare with last month
-top merchants
-report for last week
-```
-
-**Recurring expenses** (rent, subscriptions, etc.)
-```
-remind me rent 15000 on the 1st every month
-show my recurring expenses
-remove recurring 2
-```
-
-**Editing**
-```
-show recent expenses      ← gives you IDs
-change expense 42 amount to 500
-change expense 42 merchant to Swiggy
-delete expense 42
-```
-
-**Summaries**
-```
-turn on daily summaries
-turn off daily summaries
-turn on month-end summary
-```
-
-**Voice notes**  
-Just send a voice message: *"paid two fifty at Zomato"* — the bot extracts the expense and asks you to confirm before saving.
-
-**UPI screenshots**  
-Send a payment screenshot. The bot reads the amount, merchant and date, then asks to confirm. The image is never stored.
+The agent logs the expense, picks the right category automatically, and tells you how much of your budget is left — all in one reply.
 
 ---
 
-## Auto-categorisation
+## It understands you
 
-The bot knows common Indian merchants automatically:
+No forms. No buttons. No commands to memorise. Talk to it the way you'd text a friend.
 
-| Category | Examples |
-|----------|---------|
-| Food | Zomato, Swiggy, Blinkit, Zepto, Domino's, McDonald's, Chai Point |
-| Travel | Uber, Ola, Rapido, IRCTC, Indigo, Metro |
-| Shopping | Amazon, Flipkart, Myntra, DMart, Decathlon, Croma |
-| Bills | Airtel, Jio, Netflix, Hotstar, LIC, Spotify |
-| Fun | PVR, INOX, BookMyShow, Cult.fit |
+**Track spending**
+> "paid 1200 at DMart"
+> "spent 450 on groceries"
+> "Swiggy 320"
 
-If it categorises something wrong, just tell it: *"move that to Shopping"* (via the Category button) and it will remember for next time.
+**Check your spending**
+> "how much did I spend this week?"
+> "show my food expenses this month"
+> "what did I spend on travel in November?"
+
+**Set a budget**
+> "set my budget to 30000"
+> "food budget 5000"
+> "what's my budget?"
+
+**Get reports**
+> "show me a pie chart"
+> "compare with last month"
+> "who are my top merchants?"
+
+**Recurring expenses** — rent, Netflix, gym
+> "remind me rent 15000 on the 1st every month"
+> "show my recurring expenses"
+
+**Edit or delete**
+> "show recent expenses"
+> "change expense 42 amount to 500"
+> "delete expense 42"
+
+**Voice notes**
+Just record a voice message: *"paid two fifty at Zomato"* — it extracts the expense and asks you to confirm.
+
+**UPI screenshots**
+Forward a payment screenshot — it reads the amount, merchant and date, then saves it after your confirmation.
+
+---
+
+## Smart auto-categorisation
+
+The agent knows hundreds of Indian merchants out of the box:
+
+| Category | Recognised automatically |
+|----------|--------------------------|
+| 🍔 Food | Zomato, Swiggy, Blinkit, Zepto, Domino's, McDonald's, Chai Point, BigBasket… |
+| 🚗 Travel | Uber, Ola, Rapido, IRCTC, Indigo, Metro, MakeMyTrip… |
+| 🛍️ Shopping | Amazon, Flipkart, Myntra, DMart, Decathlon, Croma, Nykaa… |
+| 📱 Bills | Airtel, Jio, Netflix, Hotstar, Spotify, LIC, Bescom… |
+| 🎉 Fun | PVR, INOX, BookMyShow, Cult.fit… |
+
+Got it wrong? Tap **Category** on any expense to fix it — the agent remembers your preference forever.
+
+---
+
+## Alerts & summaries
+
+- 🔔 Budget alerts at **50%, 80% and 100%** — once per month, not every message
+- 📊 **Daily summary** at 9 pm (opt in)
+- 📅 **Month-end summary** when the month closes (opt in)
+- Per-category budget alerts too — overspending on Food? You'll know.
+
+---
+
+## Multi-user
+
+One bot, many people. Each user's data is completely isolated — your expenses, budgets and settings are yours alone. Invite friends or family with a shared code.
+
+---
+
+## Dashboard
+
+An optional local web dashboard shows your spending trends, category breakdown, top merchants and daily chart — all in a browser, visible only to you.
 
 ---
 
 ## Privacy
 
-- Your messages and voice notes are sent to Google's Gemini API. On the free tier they may be used to improve Google's products.
-- **Images and voice are never stored** by this bot after processing.
-- The database is backed up daily (`backups/` folder, last 7 days kept).
-- `/deleteme confirm` erases everything immediately — your data won't appear in future backups.
+- Voice notes and screenshots are processed and immediately discarded — never stored.
+- The database is backed up daily; backups are kept for 7 days then deleted.
+- Send `/deleteme confirm` at any time to erase all your data permanently.
 
 ---
 
-## Streamlit dashboard (optional)
+## Setup
 
-Add `DASHBOARD_USER_ID=<your Telegram user ID>` to `.env`, install extras, and run:
-
-```bash
-pip install streamlit pandas
-streamlit run dashboard.py
-```
-
-Opens at `http://localhost:8501` — visible only to you.
-
----
-
-## Notes
-
-- Data lives in `expenses_multi.db`. Back it up — the bot owner can read all users' data.
-- Run only one copy of the bot at a time.
-- Windows may need `pip install tzdata`.
-- A changed `INVITE_CODE` blocks new joins but doesn't remove existing members.
+1. Create a bot with [@BotFather](https://t.me/BotFather) and copy the token.
+2. Get a free Gemini API key from [Google AI Studio](https://aistudio.google.com).
+3. Copy `.env.example` → `.env` and fill in `TELEGRAM_TOKEN`, `INVITE_CODE`, `GEMINI_API_KEY`, `GEMINI_MODEL`.
+4. `pip install -r requirements.txt` then `python -m expensebot.bot`.
+5. Send `/join YOUR_CODE` to your bot and start talking.
